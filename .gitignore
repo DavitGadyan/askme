@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+.yoda/
+demo-data/
+dist/
+build/
+*.egg-info/
+.pytest_cache/

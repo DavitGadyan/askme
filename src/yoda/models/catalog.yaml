@@ -1,0 +1,109 @@
+# yoda model catalog. Add entries to support new models; no code change needed.
+# min_vram_gb / min_ram_gb include KV cache for ~8k context.
+# tok_s: rough decode speed estimates (gpu = mid-range NVIDIA, cpu8 = 8 modern cores).
+- id: qwen2.5-0.5b
+  family: qwen2.5
+  params_b: 0.5
+  ollama: qwen2.5:0.5b
+  hf: Qwen/Qwen2.5-0.5B-Instruct
+  min_vram_gb: 1.5
+  min_ram_gb: 2
+  disk_gb: 0.4
+  context: 32768
+  tool_calling: true
+  agent_mode: fast
+  quality: 1
+  tok_s: {gpu: 250, cpu8: 45}
+- id: qwen2.5-1.5b
+  family: qwen2.5
+  params_b: 1.5
+  ollama: qwen2.5:1.5b
+  hf: Qwen/Qwen2.5-1.5B-Instruct
+  min_vram_gb: 2.5
+  min_ram_gb: 4
+  disk_gb: 1.0
+  context: 32768
+  tool_calling: true
+  agent_mode: fast
+  quality: 2
+  tok_s: {gpu: 180, cpu8: 25}
+- id: qwen2.5-3b
+  family: qwen2.5
+  params_b: 3.1
+  ollama: qwen2.5:3b
+  hf: Qwen/Qwen2.5-3B-Instruct-AWQ
+  min_vram_gb: 3.5
+  min_ram_gb: 6
+  disk_gb: 1.9
+  context: 32768
+  tool_calling: true
+  agent_mode: auto
+  quality: 3
+  tok_s: {gpu: 120, cpu8: 13}
+- id: qwen2.5-7b
+  family: qwen2.5
+  params_b: 7.6
+  ollama: qwen2.5:7b
+  hf: Qwen/Qwen2.5-7B-Instruct-AWQ
+  min_vram_gb: 6.5
+  min_ram_gb: 10
+  disk_gb: 4.7
+  context: 32768
+  tool_calling: true
+  agent_mode: auto
+  quality: 4
+  tok_s: {gpu: 70, cpu8: 6}
+- id: qwen2.5-coder-7b
+  family: qwen2.5-coder
+  params_b: 7.6
+  ollama: qwen2.5-coder:7b
+  hf: Qwen/Qwen2.5-Coder-7B-Instruct-AWQ
+  min_vram_gb: 6.5
+  min_ram_gb: 10
+  disk_gb: 4.7
+  context: 32768
+  tool_calling: true
+  agent_mode: auto
+  quality: 4
+  tok_s: {gpu: 70, cpu8: 6}
+- id: qwen2.5-14b
+  family: qwen2.5
+  params_b: 14.7
+  ollama: qwen2.5:14b
+  hf: Qwen/Qwen2.5-14B-Instruct-AWQ
+  min_vram_gb: 11.0
+  min_ram_gb: 18
+  disk_gb: 9.0
+  context: 32768
+  tool_calling: true
+  agent_mode: auto
+  quality: 5
+  tok_s: {gpu: 38, cpu8: 3}
+- id: qwen3-4b
+  family: qwen3
+  params_b: 4.0
+  ollama: qwen3:4b
+  hf: Qwen/Qwen3-4B-AWQ
+  min_vram_gb: 4.0
+  min_ram_gb: 7
+  disk_gb: 2.6
+  context: 32768
+  tool_calling: true
+  agent_mode: auto
+  quality: 3
+  tok_s: {gpu: 100, cpu8: 10}
+  experimental: true
+- id: qwen3-8b
+  family: qwen3
+  params_b: 8.2
+  ollama: qwen3:8b
+  hf: Qwen/Qwen3-8B-AWQ
+  min_vram_gb: 7.0
+  min_ram_gb: 11
+  disk_gb: 5.2
+  context: 32768
+  tool_calling: true
+  agent_mode: auto
+  quality: 4
+  tok_s: {gpu: 65, cpu8: 5}
+  experimental: true

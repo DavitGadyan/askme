@@ -1,0 +1,322 @@
+# Eval suite over the demo dataset (`yoda demo`). Gold SQL runs against the same warehouse at eval time,
+# so the date-relative demo data needs no stored answers.
+# split: dev = may be used for prompt tuning and training data; test = held out, never trained on.
+suite: demo
+description: Small-business questions over the Pinecone Outfitters demo data
+cases:
+  # ---- single table, aggregates -------------------------------------------------------------------
+  - id: cust-per-region
+    question: How many customers do we have in each region?
+    sql: SELECT region, count(*) AS customers FROM src_customers_csv.customers GROUP BY region
+    tags: [single, aggregate]
+    split: dev
+  - id: cust-total
+    question: How many customers do we have in total?
+    sql: SELECT count(*) AS customers FROM src_customers_csv.customers
+    tags: [single, aggregate]
+    split: test
+  - id: cust-per-segment
+    question: How many customers are in each segment?
+    sql: SELECT segment, count(*) AS customers FROM src_customers_csv.customers GROUP BY segment
+    tags: [single, aggregate]
+    split: test
+  - id: revenue-total
+    question: What is our total revenue across all orders?
+    sql: SELECT round(sum(total), 2) AS revenue FROM src_sales_xlsx.sales_orders
+    tags: [single, aggregate]
+    split: dev
+  - id: orders-count
+    question: How many orders have we received in total?
+    sql: SELECT count(*) AS orders FROM src_sales_xlsx.sales_orders
+    tags: [single, aggregate]
+    split: test
+  - id: avg-order-value
+    question: What is the average order value?
+    sql: SELECT round(avg(total), 2) AS avg_order_value FROM src_sales_xlsx.sales_orders
+    tags: [single, aggregate]
+    split: dev
+  - id: revenue-by-channel
+    question: What is the total revenue by sales channel?
+    sql: SELECT channel, round(sum(total), 2) AS revenue FROM src_sales_xlsx.sales_orders GROUP BY channel
+    tags: [single, aggregate]
+    split: test
+  - id: revenue-by-category
+    question: Show revenue by product category.
+    sql: SELECT category, round(sum(total), 2) AS revenue FROM src_sales_xlsx.sales_orders GROUP BY category
+    tags: [single, aggregate]
+    split: dev
+  - id: revenue-by-region
+    question: Which region generates the most revenue? Show revenue for every region.
+    sql: SELECT region, round(sum(total), 2) AS revenue FROM src_sales_xlsx.sales_orders GROUP BY region
+    tags: [single, aggregate]
+    split: test
+  - id: top5-products-revenue
+    question: What are our top 5 products by revenue?
+    sql: SELECT product, round(sum(total), 2) AS revenue FROM src_sales_xlsx.sales_orders GROUP BY product ORDER BY revenue DESC LIMIT 5
+    tags: [single, aggregate, topn]
+    split: dev
+  - id: top3-products-units
+    question: Which 3 products sold the most units?
+    sql: SELECT product, sum(quantity) AS units FROM src_sales_xlsx.sales_orders GROUP BY product ORDER BY units DESC LIMIT 3
+    tags: [single, aggregate, topn]
+    split: test
+  - id: worst-product
+    question: Which product has the lowest total revenue?
+    sql: SELECT product, round(sum(total), 2) AS revenue FROM src_sales_xlsx.sales_orders GROUP BY product ORDER BY revenue ASC LIMIT 1
+    tags: [single, aggregate, topn]
+    split: dev
+  - id: biggest-order
+    question: What is the largest single order by total value, and which product was it?
+    sql: SELECT product, total FROM src_sales_xlsx.sales_orders ORDER BY total DESC LIMIT 1
+    tags: [single, topn]
+    split: test
+  - id: discounted-orders
+    question: How many orders had a discount applied?
+    sql: SELECT count(*) AS orders FROM src_sales_xlsx.sales_orders WHERE discount > 0
+    tags: [single, filter]
+    split: dev
+  - id: units-by-category
+    question: How many units did we sell per category?
+    sql: SELECT category, sum(quantity) AS units FROM src_sales_xlsx.sales_orders GROUP BY category
+    tags: [single, aggregate]
+    split: test
+
+  # ---- filters on category values ---------------------------------------------------------------
+  - id: marketing-total
+    question: How much have we spent on marketing in total?
+    sql: SELECT round(sum(amount), 2) AS marketing FROM src_expenses_csv.expenses WHERE category = 'Marketing'
+    tags: [single, filter, category]
+    split: dev
+  - id: expenses-by-category
+    question: What are our total expenses by category?
+    sql: SELECT category, round(sum(amount), 2) AS amount FROM src_expenses_csv.expenses GROUP BY category
+    tags: [single, aggregate]
+    split: test
+  - id: payroll-avg-month
+    question: What is our average monthly payroll expense?
+    sql: SELECT round(avg(amount), 2) AS avg_payroll FROM src_expenses_csv.expenses WHERE category = 'Payroll'
+    tags: [single, filter, category]
+    split: test
+  - id: online-tents-revenue
+    question: How much revenue came from tents sold online?
+    sql: SELECT round(sum(total), 2) AS revenue FROM src_sales_xlsx.sales_orders WHERE category = 'Tents' AND channel = 'Online'
+    tags: [single, filter, category]
+    split: dev
+  - id: wholesale-orders
+    question: How many wholesale orders did we get, and what were they worth in total?
+    sql: SELECT count(*) AS orders, round(sum(total), 2) AS revenue FROM src_sales_xlsx.sales_orders WHERE channel = 'Wholesale'
+    tags: [single, filter, category]
+    split: test
+  - id: business-customers
+    question: How many business customers do we have?
+    sql: SELECT count(*) AS customers FROM src_customers_csv.customers WHERE segment = 'Business'
+    tags: [single, filter, category]
+    split: dev
+  - id: shipping-vendors
+    question: How much did we pay each shipping vendor?
+    sql: SELECT vendor, round(sum(amount), 2) AS amount FROM src_expenses_csv.expenses WHERE category = 'Shipping' GROUP BY vendor
+    tags: [single, filter, category]
+    split: test
+
+  # ---- dates ----------------------------------------------------------------------------------------
+  - id: revenue-last-year
+    question: What was our total revenue last year?
+    sql: SELECT round(sum(total), 2) AS revenue FROM src_sales_xlsx.sales_orders WHERE year(order_date) = year(current_date) - 1
+    tags: [single, date]
+    split: dev
+  - id: revenue-this-year
+    question: What is our revenue so far this year?
+    sql: SELECT round(sum(total), 2) AS revenue FROM src_sales_xlsx.sales_orders WHERE year(order_date) = year(current_date)
+    tags: [single, date]
+    split: test
+  - id: revenue-last-month
+    question: What was our revenue last month?
+    sql: >
+      SELECT round(sum(total), 2) AS revenue FROM src_sales_xlsx.sales_orders
+      WHERE order_date >= date_trunc('month', current_date) - INTERVAL 1 MONTH AND order_date < date_trunc('month', current_date)
+    tags: [single, date]
+    split: dev
+  - id: revenue-last-quarter
+    question: What was our revenue last quarter?
+    sql: >
+      SELECT round(sum(total), 2) AS revenue FROM src_sales_xlsx.sales_orders
+      WHERE order_date >= date_trunc('quarter', current_date) - INTERVAL 3 MONTH AND order_date < date_trunc('quarter', current_date)
+    tags: [single, date]
+    split: test
+  - id: monthly-revenue-last-year
+    question: Show monthly revenue for last year.
+    sql: >
+      SELECT strftime(order_date, '%Y-%m') AS month, round(sum(total), 2) AS revenue FROM src_sales_xlsx.sales_orders
+      WHERE year(order_date) = year(current_date) - 1 GROUP BY 1 ORDER BY 1
+    tags: [single, date, trend]
+    split: dev
+  - id: best-month
+    question: Which month had the highest revenue ever?
+    sql: SELECT strftime(order_date, '%Y-%m') AS month, round(sum(total), 2) AS revenue FROM src_sales_xlsx.sales_orders GROUP BY 1 ORDER BY revenue DESC LIMIT 1
+    tags: [single, date, topn]
+    split: test
+  - id: orders-last-30-days
+    question: How many orders did we get in the last 30 days?
+    sql: SELECT count(*) AS orders FROM src_sales_xlsx.sales_orders WHERE order_date >= current_date - INTERVAL 30 DAY
+    tags: [single, date]
+    split: dev
+  - id: new-customers-last-year
+    question: How many customers signed up in 2024?
+    sql: SELECT count(*) AS customers FROM src_customers_csv.customers WHERE year(signup_date) = 2024
+    tags: [single, date]
+    split: test
+  - id: expenses-last-year
+    question: What were our total expenses last year?
+    sql: SELECT round(sum(amount), 2) AS expenses FROM src_expenses_csv.expenses WHERE left(month, 4) = CAST(year(current_date) - 1 AS VARCHAR)
+    tags: [single, date]
+    split: dev
+  - id: marketing-last-year
+    question: How much did we spend on marketing last year?
+    sql: >
+      SELECT round(sum(amount), 2) AS marketing FROM src_expenses_csv.expenses
+      WHERE category = 'Marketing' AND left(month, 4) = CAST(year(current_date) - 1 AS VARCHAR)
+    tags: [single, date, filter, category]
+    split: test
+
+  # ---- joins ----------------------------------------------------------------------------------------
+  - id: stock-below-reorder
+    question: Which SKUs are below their reorder point, and in which warehouse city?
+    sql: >
+      SELECT s.sku, w.city FROM src_inventory_sqlite.stock_levels s
+      JOIN src_inventory_sqlite.warehouses w ON s.warehouse_id = w.warehouse_id WHERE s.on_hand < s.reorder_point
+    tags: [join, filter]
+    split: dev
+  - id: stock-by-city
+    question: How many units do we have on hand in each warehouse city?
+    sql: >
+      SELECT w.city, sum(s.on_hand) AS on_hand FROM src_inventory_sqlite.stock_levels s
+      JOIN src_inventory_sqlite.warehouses w ON s.warehouse_id = w.warehouse_id GROUP BY w.city
+    tags: [join, aggregate]
+    split: test
+  - id: revenue-by-segment
+    question: What is the total revenue by customer segment?
+    sql: >
+      SELECT c.segment, round(sum(o.total), 2) AS revenue FROM src_sales_xlsx.sales_orders o
+      JOIN src_customers_csv.customers c ON o.customer_id = c.customer_id GROUP BY c.segment
+    tags: [join, aggregate]
+    split: dev
+  - id: top5-customers
+    question: Who are our top 5 customers by total spend? Show their names.
+    sql: >
+      SELECT c.name, round(sum(o.total), 2) AS spend FROM src_sales_xlsx.sales_orders o
+      JOIN src_customers_csv.customers c ON o.customer_id = c.customer_id
+      GROUP BY c.customer_id, c.name ORDER BY spend DESC LIMIT 5
+    tags: [join, aggregate, topn]
+    split: test
+  - id: gross-profit-by-category
+    question: What is our gross profit by product category? Gross profit is revenue minus quantity times unit cost.
+    sql: >
+      SELECT o.category, round(sum(o.total - o.quantity * p.unit_cost), 2) AS gross_profit
+      FROM src_sales_xlsx.sales_orders o JOIN src_sales_xlsx.sales_products p ON o.sku = p.sku GROUP BY o.category
+    tags: [join, aggregate, compound]
+    split: dev
+  - id: total-stock-per-product
+    question: What is the total stock on hand for each product name?
+    sql: >
+      SELECT p.product, sum(s.on_hand) AS on_hand FROM src_inventory_sqlite.stock_levels s
+      JOIN src_sales_xlsx.sales_products p ON s.sku = p.sku GROUP BY p.product
+    tags: [join, aggregate]
+    split: test
+  - id: customers-no-orders
+    question: How many customers have never placed an order?
+    sql: >
+      SELECT count(*) AS customers FROM src_customers_csv.customers c
+      WHERE NOT EXISTS (SELECT 1 FROM src_sales_xlsx.sales_orders o WHERE o.customer_id = c.customer_id)
+    tags: [join, filter]
+    split: dev
+  - id: low-stock-products
+    question: Which products have fewer than 10 units on hand in a warehouse? Give product name and city.
+    sql: >
+      SELECT p.product, w.city FROM src_inventory_sqlite.stock_levels s
+      JOIN src_inventory_sqlite.warehouses w ON s.warehouse_id = w.warehouse_id
+      JOIN src_sales_xlsx.sales_products p ON s.sku = p.sku WHERE s.on_hand < 10
+    tags: [join, filter]
+    split: test
+
+  # ---- compound ------------------------------------------------------------------------------------
+  - id: top-product-trend
+    question: Which product had the highest revenue last quarter and how did it trend monthly?
+    sql: >
+      WITH q AS (SELECT * FROM src_sales_xlsx.sales_orders
+                 WHERE order_date >= date_trunc('quarter', current_date) - INTERVAL 3 MONTH
+                   AND order_date < date_trunc('quarter', current_date)),
+           top AS (SELECT product FROM q GROUP BY product ORDER BY sum(total) DESC LIMIT 1)
+      SELECT strftime(order_date, '%Y-%m') AS month, round(sum(total), 2) AS revenue
+      FROM q WHERE product IN (SELECT product FROM top) GROUP BY 1 ORDER BY 1
+    tags: [compound, date, trend]
+    split: test
+  - id: marketing-vs-revenue
+    question: Compare marketing expenses with total revenue for last year.
+    sql: >
+      SELECT (SELECT round(sum(amount), 2) FROM src_expenses_csv.expenses
+              WHERE category = 'Marketing' AND left(month, 4) = CAST(year(current_date) - 1 AS VARCHAR)) AS marketing,
+             (SELECT round(sum(total), 2) FROM src_sales_xlsx.sales_orders
+              WHERE year(order_date) = year(current_date) - 1) AS revenue
+    tags: [compound, date, category]
+    split: test
+  - id: profit-last-year
+    question: What was our net result last year, meaning total revenue minus total expenses?
+    sql: >
+      SELECT round((SELECT sum(total) FROM src_sales_xlsx.sales_orders WHERE year(order_date) = year(current_date) - 1)
+                 - (SELECT sum(amount) FROM src_expenses_csv.expenses
+                    WHERE left(month, 4) = CAST(year(current_date) - 1 AS VARCHAR)), 2) AS net_result
+    tags: [compound, date]
+    split: dev
+  - id: qoq-growth
+    question: By what percentage did revenue change in the last full quarter compared with the quarter before it?
+    sql: >
+      WITH q AS (SELECT date_trunc('quarter', order_date) AS q, sum(total) AS revenue
+                 FROM src_sales_xlsx.sales_orders GROUP BY 1)
+      SELECT round(100.0 * (a.revenue - b.revenue) / b.revenue, 1) AS change_pct FROM q a, q b
+      WHERE a.q = date_trunc('quarter', current_date) - INTERVAL 3 MONTH
+        AND b.q = date_trunc('quarter', current_date) - INTERVAL 6 MONTH
+    tags: [compound, date]
+    answer_tolerance: 0.15
+    split: test
+  - id: channel-share
+    question: What share of total revenue comes from each channel, in percent?
+    sql: >
+      SELECT channel, round(100.0 * sum(total) / (SELECT sum(total) FROM src_sales_xlsx.sales_orders), 1) AS share_pct
+      FROM src_sales_xlsx.sales_orders GROUP BY channel
+    tags: [compound, aggregate]
+    answer_tolerance: 0.15
+    split: dev
+  - id: repeat-customers
+    question: How many customers have placed more than 10 orders?
+    sql: >
+      SELECT count(*) AS customers FROM (SELECT customer_id FROM src_sales_xlsx.sales_orders
+      GROUP BY customer_id HAVING count(*) > 10)
+    tags: [compound, aggregate]
+    split: test
+
+  # ---- follow-ups (the scored question only makes sense after `setup`) ---------------------------------
+  - id: followup-by-channel
+    setup: What was our total revenue last year?
+    question: Break that down by channel.
+    sql: >
+      SELECT channel, round(sum(total), 2) AS revenue FROM src_sales_xlsx.sales_orders
+      WHERE year(order_date) = year(current_date) - 1 GROUP BY channel
+    tags: [followup, date]
+    split: dev
+  - id: followup-other-period
+    setup: How many orders did we get last month?
+    question: And the month before that?
+    sql: >
+      SELECT count(*) AS orders FROM src_sales_xlsx.sales_orders
+      WHERE order_date >= date_trunc('month', current_date) - INTERVAL 2 MONTH
+        AND order_date < date_trunc('month', current_date) - INTERVAL 1 MONTH
+    tags: [followup, date]
+    split: test
+  - id: followup-top3
+    setup: Show revenue by product category.
+    question: Only the top 3, please.
+    sql: >
+      SELECT category, round(sum(total), 2) AS revenue FROM src_sales_xlsx.sales_orders
+      GROUP BY category ORDER BY revenue DESC LIMIT 3
+    tags: [followup, topn]
+    split: test

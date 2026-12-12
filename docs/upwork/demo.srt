@@ -1,0 +1,52 @@
+1
+00:00:00,296 --> 00:00:03,704
+yoda is a command-line tool that answers questions about your company data. Everything runs locally.
+
+2
+00:00:03,804 --> 00:00:10,891
+One command builds a sample shop (Excel, CSV, SQLite) and loads it into a local read-only warehouse.
+
+3
+00:00:10,991 --> 00:00:25,483
+Ask in plain English. A local Qwen model writes the SQL, runs it read-only and answers with the figures.
+
+4
+00:00:25,583 --> 00:00:31,037
+Run yoda with no arguments for an interactive chat.
+
+5
+00:00:31,137 --> 00:00:44,967
+Time questions work too.
+
+6
+00:00:45,067 --> 00:00:59,810
+Not the answer you wanted? Rate it with /bad ...
+
+7
+00:00:59,910 --> 00:01:16,537
+... and teach the right query once with /fix. It runs through the same read-only guard before it is saved.
+
+8
+00:01:16,637 --> 00:01:26,970
+The next similar question uses your correction.
+
+9
+00:01:27,070 --> 00:01:38,343
+Guardrails: a request to change data is refused.
+
+10
+00:01:38,443 --> 00:01:46,991
+Test any text against the guardrails, here a prompt-injection attempt.
+
+11
+00:01:47,091 --> 00:02:01,694
+Built-in evals score the model on questions with known answers (shown at 3x speed).
+
+12
+00:02:01,794 --> 00:02:08,629
+Feedback is stored locally: an example bank that improves answers, and training data for fine-tuning.
+
+13
+00:02:08,729 --> 00:02:13,181
+yoda: local data Q&A from your terminal, with guardrails, evals and learning from feedback.
+
